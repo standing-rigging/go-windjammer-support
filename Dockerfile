@@ -30,21 +30,21 @@ ARG GOEXPERIMENT
 ENV GOEXPERIMENT=${GOEXPERIMENT}
 ENV GOPATH=/go
 ARG GOIMPORTS_VERSION
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go install golang.org/x/tools/cmd/goimports@v${GOIMPORTS_VERSION}
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go install golang.org/x/tools/cmd/goimports@v${GOIMPORTS_VERSION}
 RUN mv /go/bin/goimports /bin
 ARG GOMOCK_VERSION
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go install go.uber.org/mock/mockgen@v${GOMOCK_VERSION}
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go install go.uber.org/mock/mockgen@v${GOMOCK_VERSION}
 RUN mv /go/bin/mockgen /bin
 ARG DEEPCOPY_VERSION
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go install github.com/siderolabs/deep-copy@${DEEPCOPY_VERSION} \
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go install github.com/siderolabs/deep-copy@${DEEPCOPY_VERSION} \
 	&& mv /go/bin/deep-copy /bin/deep-copy
 ARG GOLANGCILINT_VERSION
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCILINT_VERSION} \
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCILINT_VERSION} \
 	&& mv /go/bin/golangci-lint /bin/golangci-lint
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go install golang.org/x/vuln/cmd/govulncheck@latest \
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go install golang.org/x/vuln/cmd/govulncheck@latest \
 	&& mv /go/bin/govulncheck /bin/govulncheck
 ARG DIS_VULNCHECK_VERSION
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go install github.com/shanduur/dis-vulncheck@${DIS_VULNCHECK_VERSION} \
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go install github.com/shanduur/dis-vulncheck@${DIS_VULNCHECK_VERSION} \
 	&& mv /go/bin/dis-vulncheck /bin/dis-vulncheck
 ARG GOFUMPT_VERSION
 RUN go install mvdan.cc/gofumpt@${GOFUMPT_VERSION} \
@@ -56,17 +56,17 @@ WORKDIR /src
 COPY go.mod go.mod
 COPY go.sum go.sum
 RUN cd .
-RUN --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go mod download
-RUN --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go mod verify
+RUN --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go mod download
+RUN --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go mod verify
 COPY ./support ./support
-RUN --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go list -mod=readonly all >/dev/null
+RUN --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go list -mod=readonly all >/dev/null
 
 # run go generate
 FROM base AS go-generate-0
 WORKDIR /src
 COPY .license-header.go.txt hack/.license-header.go.txt
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg go generate ./support/bundle/encryption/...
-RUN goimports -w -local github.com/siderolabs/go-talos-support ./support/bundle/encryption
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg go generate ./support/bundle/encryption/...
+RUN goimports -w -local github.com/standing-rigging/go-windjammer-support ./support/bundle/encryption
 
 # runs gofumpt
 FROM base AS lint-gofumpt
@@ -77,32 +77,32 @@ FROM base AS lint-golangci-lint
 WORKDIR /src
 COPY .golangci.yml .
 ENV GOGC=50
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/root/.cache/golangci-lint,id=go-talos-support/root/.cache/golangci-lint,sharing=locked --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg golangci-lint run --config .golangci.yml
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/root/.cache/golangci-lint,id=go-windjammer-support/root/.cache/golangci-lint,sharing=locked --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg golangci-lint run --config .golangci.yml
 
 # runs golangci-lint fmt
 FROM base AS lint-golangci-lint-fmt-run
 WORKDIR /src
 COPY .golangci.yml .
 ENV GOGC=50
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/root/.cache/golangci-lint,id=go-talos-support/root/.cache/golangci-lint,sharing=locked --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg golangci-lint fmt --config .golangci.yml
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/root/.cache/golangci-lint,id=go-talos-support/root/.cache/golangci-lint,sharing=locked --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg golangci-lint run --fix --issues-exit-code 0 --config .golangci.yml
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/root/.cache/golangci-lint,id=go-windjammer-support/root/.cache/golangci-lint,sharing=locked --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg golangci-lint fmt --config .golangci.yml
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/root/.cache/golangci-lint,id=go-windjammer-support/root/.cache/golangci-lint,sharing=locked --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg golangci-lint run --fix --issues-exit-code 0 --config .golangci.yml
 
 # runs govulncheck
 FROM base AS lint-govulncheck
 WORKDIR /src
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg dis-vulncheck -tool=false ./...
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg dis-vulncheck -tool=false ./...
 
 # runs unit-tests with race detector
 FROM base AS unit-tests-race
 WORKDIR /src
 ARG TESTPKGS
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg --mount=type=cache,target=/tmp,id=go-talos-support/tmp CGO_ENABLED=1 go test -race ${TESTPKGS}
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg --mount=type=cache,target=/tmp,id=go-windjammer-support/tmp CGO_ENABLED=1 go test -race ${TESTPKGS}
 
 # runs unit-tests
 FROM base AS unit-tests-run
 WORKDIR /src
 ARG TESTPKGS
-RUN --mount=type=cache,target=/root/.cache/go-build,id=go-talos-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-talos-support/go/pkg --mount=type=cache,target=/tmp,id=go-talos-support/tmp go test -covermode=atomic -coverprofile=coverage.txt -coverpkg=${TESTPKGS} ${TESTPKGS}
+RUN --mount=type=cache,target=/root/.cache/go-build,id=go-windjammer-support/root/.cache/go-build --mount=type=cache,target=/go/pkg,id=go-windjammer-support/go/pkg --mount=type=cache,target=/tmp,id=go-windjammer-support/tmp go test -covermode=atomic -coverprofile=coverage.txt -coverpkg=${TESTPKGS} ${TESTPKGS}
 
 # cleaned up specs and compiled versions
 FROM scratch AS generate

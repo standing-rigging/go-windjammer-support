@@ -12,23 +12,23 @@ import (
 	"io"
 	"sync"
 
-	"github.com/siderolabs/talos/pkg/machinery/client"
+	"github.com/standing-rigging/windjammer/pkg/machinery/client"
 	"k8s.io/client-go/kubernetes"
 )
 
-// TalosClientProvider is a function that returns a Talos client and context for a given node.
+// WindjammerClientProvider is a function that returns a Windjammer client and context for a given node.
 //
 // The caller is responsible for managing the lifecycle of the returned clients (e.g. closing them).
-type TalosClientProvider func(ctx context.Context, node string) (context.Context, *client.Client, error)
+type WindjammerClientProvider func(ctx context.Context, node string) (context.Context, *client.Client, error)
 
 // Options defines GetSupportBundle options.
 type Options struct {
-	TalosClientProvider TalosClientProvider
-	KubernetesClient    *kubernetes.Clientset
-	Archive             Archive
-	LogOutput           io.Writer
-	Progress            chan Progress
-	Nodes               []string
+	WindjammerClientProvider WindjammerClientProvider
+	KubernetesClient         *kubernetes.Clientset
+	Archive                  Archive
+	LogOutput                io.Writer
+	Progress                 chan Progress
+	Nodes                    []string
 
 	NumWorkers int
 }

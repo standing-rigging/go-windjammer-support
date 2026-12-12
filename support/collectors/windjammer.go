@@ -18,16 +18,16 @@ import (
 
 	"github.com/cosi-project/runtime/pkg/resource/meta"
 	"github.com/dustin/go-humanize"
-	"github.com/siderolabs/talos/pkg/machinery/api/common"
-	"github.com/siderolabs/talos/pkg/machinery/api/machine"
-	"github.com/siderolabs/talos/pkg/machinery/client"
-	"github.com/siderolabs/talos/pkg/machinery/constants"
-	"github.com/siderolabs/talos/pkg/machinery/formatters"
-	"github.com/siderolabs/talos/pkg/machinery/version"
+	"github.com/standing-rigging/windjammer/pkg/machinery/api/common"
+	"github.com/standing-rigging/windjammer/pkg/machinery/api/machine"
+	"github.com/standing-rigging/windjammer/pkg/machinery/client"
+	"github.com/standing-rigging/windjammer/pkg/machinery/constants"
+	"github.com/standing-rigging/windjammer/pkg/machinery/formatters"
+	"github.com/standing-rigging/windjammer/pkg/machinery/version"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"github.com/siderolabs/go-talos-support/support/collectors/internal/resources"
+	"github.com/standing-rigging/go-windjammer-support/support/collectors/internal/resources"
 )
 
 func dmesg(ctx context.Context, _ Logger, c *client.Client) Collect {
@@ -56,7 +56,7 @@ func dmesg(ctx context.Context, _ Logger, c *client.Client) Collect {
 	}
 }
 
-func logs(service string, kubernetes bool) TalosCollect {
+func logs(service string, kubernetes bool) WindjammerCollect {
 	return func(ctx context.Context, log Logger, c *client.Client) Collect {
 		return func() ([]byte, error) {
 			var (
@@ -284,17 +284,17 @@ func summary(ctx context.Context, _ Logger, c *client.Client) Collect {
 	}
 }
 
-func talosResource(rd *meta.ResourceDefinition, redaction bool) TalosCollect {
+func windjammerResource(rd *meta.ResourceDefinition, redaction bool) WindjammerCollect {
 	return func(ctx context.Context, log Logger, c *client.Client) Collect {
 		return func() ([]byte, error) {
-			log("getting talos resource %s/%s", rd.TypedSpec().DefaultNamespace, rd.TypedSpec().Type)
+			log("getting windjammer resource %s/%s", rd.TypedSpec().DefaultNamespace, rd.TypedSpec().Type)
 
 			return resources.Dump(ctx, c, rd, redaction)
 		}
 	}
 }
 
-func serviceInfo(id string) TalosCollect {
+func serviceInfo(id string) WindjammerCollect {
 	return func(ctx context.Context, log Logger, c *client.Client) Collect {
 		return func() ([]byte, error) {
 			services, err := c.ServiceInfo(ctx, id)

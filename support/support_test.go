@@ -16,10 +16,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/siderolabs/go-talos-support/support"
-	"github.com/siderolabs/go-talos-support/support/bundle"
-	"github.com/siderolabs/go-talos-support/support/bundle/encryption"
-	"github.com/siderolabs/go-talos-support/support/collectors"
+	"github.com/standing-rigging/go-windjammer-support/support"
+	"github.com/standing-rigging/go-windjammer-support/support/bundle"
+	"github.com/standing-rigging/go-windjammer-support/support/bundle/encryption"
+	"github.com/standing-rigging/go-windjammer-support/support/collectors"
 )
 
 type testArchive struct {

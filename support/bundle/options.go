@@ -65,15 +65,15 @@ func WithNodes(nodes ...string) Option {
 	}
 }
 
-// WithTalosClientProvider sets a function that returns a Talos client for a given node.
+// WithWindjammerClientProvider sets a function that returns a Windjammer client for a given node.
 //
-// When set together with WithNodes, this replaces WithTalosClient: instead of sending
+// When set together with WithNodes, this replaces WithWindjammerClient: instead of sending
 // requests through a single client with node-to-node proxying headers, each node gets
 // its own direct client from the provider.
 //
 // The caller is responsible for managing the lifecycle of the returned clients (e.g. closing them).
-func WithTalosClientProvider(provider TalosClientProvider) Option {
+func WithWindjammerClientProvider(provider WindjammerClientProvider) Option {
 	return func(o *Options) {
-		o.TalosClientProvider = provider
+		o.WindjammerClientProvider = provider
 	}
 }

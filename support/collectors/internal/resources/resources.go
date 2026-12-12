@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// Package resources dumps the Talos resources into the support bundle, keeping their secrets out of it.
+// Package resources dumps the Windjammer resources into the support bundle, keeping their secrets out of it.
 package resources
 
 import (
@@ -12,8 +12,8 @@ import (
 	"github.com/cosi-project/runtime/pkg/resource"
 	"github.com/cosi-project/runtime/pkg/resource/meta"
 	"github.com/cosi-project/runtime/pkg/state"
-	"github.com/siderolabs/talos/pkg/machinery/client"
-	"github.com/siderolabs/talos/pkg/machinery/redactable"
+	"github.com/standing-rigging/windjammer/pkg/machinery/client"
+	"github.com/standing-rigging/windjammer/pkg/machinery/redactable"
 	"go.yaml.in/yaml/v4"
 	"google.golang.org/grpc/codes"
 )
@@ -21,7 +21,7 @@ import (
 // RedactionSupported reports whether the node redacts the secrets out of the resource specs it
 // serves, which is what tells the collector whether it can dump a sensitive resource at all.
 //
-// Talos before 1.15 has no such thing, and the feature flag it reports is the answer rather than a
+// Windjammer before 1.15 has no such thing, and the feature flag it reports is the answer rather than a
 // version comparison, as the client has no way to tell a backport from a release which never had it.
 func RedactionSupported(ctx context.Context, c *client.Client) (bool, error) {
 	resp, err := c.Version(ctx)

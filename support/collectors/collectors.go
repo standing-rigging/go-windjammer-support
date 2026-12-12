@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// Package collectors contains all standard Talos/Kubernetes state collectors used in the support bundle generator.
+// Package collectors contains all standard Windjammer/Kubernetes state collectors used in the support bundle generator.
 package collectors
 
 import (
@@ -14,13 +14,13 @@ import (
 
 	"github.com/cosi-project/runtime/pkg/resource/meta"
 	"github.com/cosi-project/runtime/pkg/safe"
-	"github.com/siderolabs/talos/pkg/machinery/api/common"
-	"github.com/siderolabs/talos/pkg/machinery/client"
-	"github.com/siderolabs/talos/pkg/machinery/constants"
+	"github.com/standing-rigging/windjammer/pkg/machinery/api/common"
+	"github.com/standing-rigging/windjammer/pkg/machinery/client"
+	"github.com/standing-rigging/windjammer/pkg/machinery/constants"
 	"k8s.io/client-go/kubernetes"
 
-	"github.com/siderolabs/go-talos-support/support/bundle"
-	"github.com/siderolabs/go-talos-support/support/collectors/internal/resources"
+	"github.com/standing-rigging/go-windjammer-support/support/bundle"
+	"github.com/standing-rigging/go-windjammer-support/support/collectors/internal/resources"
 )
 
 // Cluster is the const for the top level cluster collectors.
@@ -32,8 +32,8 @@ type Collect func() ([]byte, error)
 // KubernetesCollect defines a collect function which relies on Kubernetes client.
 type KubernetesCollect func(ctx context.Context, log Logger, client *kubernetes.Clientset) Collect
 
-// TalosCollect defines a collect function which relies on Talos client.
-type TalosCollect func(ctx context.Context, log Logger, client *client.Client) Collect
+// WindjammerCollect defines a collect function which relies on Windjammer client.
+type WindjammerCollect func(ctx context.Context, log Logger, client *client.Client) Collect
 
 // Logger defines a function which logs collector progress.
 type Logger func(format string, args ...any)
@@ -68,7 +68,7 @@ func (c *Collector) Run(archive bundle.Archive) error {
 	return archive.Write(c.destinationPath, data)
 }
 
-// Source returns collector source name (Talos node name, cluster, etc).
+// Source returns collector source name (Windjammer node name, cluster, etc).
 func (c *Collector) Source() string {
 	return c.source
 }
@@ -113,16 +113,16 @@ func GetForOptions(ctx context.Context, options *bundle.Options) ([]*Collector, 
 		)
 	}
 
-	if options.TalosClientProvider != nil && len(options.Nodes) > 0 {
+	if options.WindjammerClientProvider != nil && len(options.Nodes) > 0 {
 		for _, node := range options.Nodes {
-			nodeCtx, nodeClient, err := options.TalosClientProvider(ctx, node)
+			nodeCtx, nodeClient, err := options.WindjammerClientProvider(ctx, node)
 			if err != nil {
-				errs = errors.Join(errs, fmt.Errorf("error creating Talos client for node %s: %w", node, err))
+				errs = errors.Join(errs, fmt.Errorf("error creating Windjammer client for node %s: %w", node, err))
 
 				continue
 			}
 
-			nodeCollectors, err := GetTalosNodeCollectors(nodeCtx, options.Log, nodeClient)
+			nodeCollectors, err := GetWindjammerNodeCollectors(nodeCtx, options.Log, nodeClient)
 			if err != nil {
 				errs = errors.Join(errs, fmt.Errorf("error creating collectors for node %s: %w", node, err))
 			}
@@ -134,13 +134,13 @@ func GetForOptions(ctx context.Context, options *bundle.Options) ([]*Collector, 
 	return collectors, errs
 }
 
-// GetTalosNodeCollectors creates all collectors that rely on using Talos API.
-func GetTalosNodeCollectors(ctx context.Context, log Logger, client *client.Client) ([]*Collector, error) {
+// GetWindjammerNodeCollectors creates all collectors that rely on using Windjammer API.
+func GetWindjammerNodeCollectors(ctx context.Context, log Logger, client *client.Client) ([]*Collector, error) {
 	var errs error
 
-	talosCollectors := []struct { //nolint:govet
+	windjammerCollectors := []struct { //nolint:govet
 		name    string
-		collect TalosCollect
+		collect WindjammerCollect
 	}{
 		{"dmesg.log", dmesg},
 		{"controller-runtime.log", logs("controller-runtime", false)},
@@ -153,13 +153,13 @@ func GetTalosNodeCollectors(ctx context.Context, log Logger, client *client.Clie
 		{"summary", summary},
 	}
 
-	collectors := make([]*Collector, 0, len(talosCollectors))
+	collectors := make([]*Collector, 0, len(windjammerCollectors))
 
-	for _, talosCollect := range talosCollectors {
-		collectors = append(collectors, NewCollector(talosCollect.name, talosCollect.collect(ctx, log, client)))
+	for _, windjammerCollect := range windjammerCollectors {
+		collectors = append(collectors, NewCollector(windjammerCollect.name, windjammerCollect.collect(ctx, log, client)))
 	}
 
-	resourceCollectors, err := getTalosResources(ctx, log, client)
+	resourceCollectors, err := getWindjammerResources(ctx, log, client)
 	if err != nil {
 		errs = errors.Join(errs, fmt.Errorf("error creating resource collectors: %w", err))
 	}
@@ -191,7 +191,7 @@ func GetKubernetesCollectors(ctx context.Context, log Logger, client *kubernetes
 	}
 }
 
-func getTalosResources(ctx context.Context, log Logger, c *client.Client) ([]*Collector, error) {
+func getWindjammerResources(ctx context.Context, log Logger, c *client.Client) ([]*Collector, error) {
 	rds, err := safe.StateListAll[*meta.ResourceDefinition](ctx, c.COSI)
 	if err != nil {
 		return nil, err
@@ -209,7 +209,7 @@ func getTalosResources(ctx context.Context, log Logger, c *client.Client) ([]*Co
 	rds.ForEach(func(res *meta.ResourceDefinition) {
 		collectors = append(collectors, NewCollector(
 			fmt.Sprintf("%s.yaml", res.Metadata().ID()),
-			talosResource(res, redaction)(ctx, log, c),
+			windjammerResource(res, redaction)(ctx, log, c),
 		))
 	})
 

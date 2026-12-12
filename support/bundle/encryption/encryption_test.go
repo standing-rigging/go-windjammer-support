@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/siderolabs/go-talos-support/support/bundle/encryption"
+	"github.com/standing-rigging/go-windjammer-support/support/bundle/encryption"
 )
 
 func TestEncryptDefaultRecipients(t *testing.T) {

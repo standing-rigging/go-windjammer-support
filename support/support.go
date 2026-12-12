@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// Package support provides helpers for Talos cluster support bundle collection.
+// Package support provides helpers for Windjammer cluster support bundle collection.
 package support
 
 import (
@@ -11,8 +11,8 @@ import (
 	"github.com/siderolabs/gen/channel"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/siderolabs/go-talos-support/support/bundle"
-	"github.com/siderolabs/go-talos-support/support/collectors"
+	"github.com/standing-rigging/go-windjammer-support/support/bundle"
+	"github.com/standing-rigging/go-windjammer-support/support/collectors"
 )
 
 // CreateSupportBundle generates support bundle using provided collectors.

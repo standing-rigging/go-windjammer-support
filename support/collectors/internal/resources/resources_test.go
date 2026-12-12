@@ -18,14 +18,14 @@ import (
 	"github.com/cosi-project/runtime/pkg/state/impl/inmem"
 	"github.com/cosi-project/runtime/pkg/state/impl/namespaced"
 	"github.com/cosi-project/runtime/pkg/state/protobuf/server"
-	"github.com/siderolabs/talos/pkg/machinery/api/machine"
-	"github.com/siderolabs/talos/pkg/machinery/client"
-	"github.com/siderolabs/talos/pkg/machinery/constants"
-	"github.com/siderolabs/talos/pkg/machinery/redactable"
-	"github.com/siderolabs/talos/pkg/machinery/resources/config"
-	"github.com/siderolabs/talos/pkg/machinery/resources/network"
-	talosruntime "github.com/siderolabs/talos/pkg/machinery/resources/runtime"
-	"github.com/siderolabs/talos/pkg/machinery/resources/siderolink"
+	"github.com/standing-rigging/windjammer/pkg/machinery/api/machine"
+	"github.com/standing-rigging/windjammer/pkg/machinery/client"
+	"github.com/standing-rigging/windjammer/pkg/machinery/constants"
+	"github.com/standing-rigging/windjammer/pkg/machinery/redactable"
+	"github.com/standing-rigging/windjammer/pkg/machinery/resources/config"
+	"github.com/standing-rigging/windjammer/pkg/machinery/resources/network"
+	windjammerruntime "github.com/standing-rigging/windjammer/pkg/machinery/resources/runtime"
+	"github.com/standing-rigging/windjammer/pkg/machinery/resources/siderolink"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -34,7 +34,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"github.com/siderolabs/go-talos-support/support/collectors/internal/resources"
+	"github.com/standing-rigging/go-windjammer-support/support/collectors/internal/resources"
 )
 
 const uniqueToken = "v2:4rC0lTkM:5O9dWKDMCV8Pz9MsqkJ1zA=="
@@ -77,7 +77,7 @@ func (st *redactingState) List(ctx context.Context, kind resource.Kind, opts ...
 	// node refuses to serve it in the enforcing mode, whoever is asking
 	if kind.Type() == siderolink.ConfigType {
 		return resource.List{}, status.Error(codes.PermissionDenied,
-			"resource type \"SiderolinkConfigs.siderolink.talos.dev\" cannot be redacted")
+			"resource type \"SiderolinkConfigs.siderolink.windjammer.dev\" cannot be redacted")
 	}
 
 	list, err := st.CoreState.List(ctx, kind, opts...)
@@ -86,7 +86,7 @@ func (st *redactingState) List(ctx context.Context, kind resource.Kind, opts ...
 	}
 
 	for _, r := range list.Items {
-		token, ok := r.(*talosruntime.UniqueMachineToken)
+		token, ok := r.(*windjammerruntime.UniqueMachineToken)
 		if !ok {
 			continue
 		}
@@ -145,8 +145,8 @@ func setupNode(t *testing.T, resourceRedaction bool) (context.Context, *client.C
 	return ctx, c
 }
 
-func buildUniqueMachineToken() *talosruntime.UniqueMachineToken {
-	r := talosruntime.NewUniqueMachineToken()
+func buildUniqueMachineToken() *windjammerruntime.UniqueMachineToken {
+	r := windjammerruntime.NewUniqueMachineToken()
 	r.TypedSpec().Token = uniqueToken
 
 	return r
@@ -162,7 +162,7 @@ func buildSiderolinkConfig() *siderolink.Config {
 
 func buildHostnameStatus() *network.HostnameStatus {
 	r := network.NewHostnameStatus(network.NamespaceName, network.HostnameID)
-	r.TypedSpec().Hostname = "talos-abc-123"
+	r.TypedSpec().Hostname = "windjammer-abc-123"
 	r.TypedSpec().Domainname = "example.com"
 
 	return r
@@ -191,17 +191,17 @@ func TestDumpNoRedactionSupport(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, supported)
 
-	dumped := dump(t, ctx, c, talosruntime.UniqueMachineTokenExtension{}.ResourceDefinition(), supported)
+	dumped := dump(t, ctx, c, windjammerruntime.UniqueMachineTokenExtension{}.ResourceDefinition(), supported)
 	assert.Contains(t, dumped, "spec: <REDACTED>")
 	assert.NotContains(t, dumped, uniqueToken)
-	assert.Contains(t, dumped, talosruntime.UniqueMachineTokenID, "the metadata of the resource is still collected")
+	assert.Contains(t, dumped, windjammerruntime.UniqueMachineTokenID, "the metadata of the resource is still collected")
 
 	dumped = dump(t, ctx, c, siderolink.ConfigExtension{}.ResourceDefinition(), supported)
 	assert.Contains(t, dumped, "spec: <REDACTED>")
 	assert.NotContains(t, dumped, "sUpErSeCrEt")
 
 	dumped = dump(t, ctx, c, network.HostnameStatusExtension{}.ResourceDefinition(), supported)
-	assert.Contains(t, dumped, "talos-abc-123", "a resource which is not sensitive is collected in full")
+	assert.Contains(t, dumped, "windjammer-abc-123", "a resource which is not sensitive is collected in full")
 }
 
 // TestDumpRedaction covers a node which redacts: a redactable resource is collected with its
@@ -215,7 +215,7 @@ func TestDumpRedaction(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, supported)
 
-	dumped := dump(t, ctx, c, talosruntime.UniqueMachineTokenExtension{}.ResourceDefinition(), supported)
+	dumped := dump(t, ctx, c, windjammerruntime.UniqueMachineTokenExtension{}.ResourceDefinition(), supported)
 	assert.NotContains(t, dumped, "spec: <REDACTED>", "the spec of a redacted resource is collected")
 	assert.NotContains(t, dumped, uniqueToken)
 	assert.Contains(t, dumped, constants.Redacted)
@@ -227,5 +227,5 @@ func TestDumpRedaction(t *testing.T) {
 	assert.Contains(t, dumped, siderolink.ConfigID, "the metadata of the resource is still collected")
 
 	dumped = dump(t, ctx, c, network.HostnameStatusExtension{}.ResourceDefinition(), supported)
-	assert.Contains(t, dumped, "talos-abc-123", "a resource which is not sensitive is collected in full")
+	assert.Contains(t, dumped, "windjammer-abc-123", "a resource which is not sensitive is collected in full")
 }
